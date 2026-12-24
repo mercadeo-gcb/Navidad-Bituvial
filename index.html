@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Feliz Navidad! - Bituvial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rojo-centro: #c81d25;
+      --rojo-borde: #52060c;
+      --dorado: #f2c94c;
+      --dorado-claro: #fff2b2;
+      --crema: #fdf6e9;
+      --crema-borde: #e6d5b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at center, var(--rojo-centro) 0%, #8f1117 55%, var(--rojo-borde) 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow-x: hidden;
+      position: relative;
+      padding: 24px 16px 18px;
+    }
+
+    .nieve-canvas, .brillo-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+    .nieve-canvas { z-index: 1; }
+    .brillo-canvas { z-index: 20; }
+
+    .esquina-muerdago {
+      position: fixed;
+      top: 0;
+      width: clamp(130px, 20vw, 230px);
+      height: auto;
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+    }
+    .esquina-muerdago.izq { left: 0; }
+    .esquina-muerdago.der {
+      right: 0;
+      transform: scaleX(-1);
+    }
+
+    .adornos-colgantes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 220px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .adorno-item {
+      position: absolute;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      animation: pendulo 4.2s ease-in-out infinite;
+    }
+    .cuerda {
+      width: 2.5px;
+      background: linear-gradient(180deg, #b8860b 0%, var(--dorado) 50%, var(--dorado-claro) 100%);
+      box-shadow: 0 0 8px rgba(242, 201, 76, 0.6);
+    }
+    .adorno-item img {
+      height: auto;
+      margin-top: -2px;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+    }
+    .adorno-rojo { left: 16%; animation-delay: 0.2s; }
+    .adorno-rojo .cuerda { height: 78px; }
+    .adorno-rojo img { width: clamp(46px, 6vw, 66px); }
+
+    .adorno-verde { right: 24%; animation-delay: 1.1s; animation-duration: 3.8s; }
+    .adorno-verde .cuerda { height: 55px; }
+    .adorno-verde img { width: clamp(44px, 5.8vw, 62px); }
+
+    .adorno-estrella { right: 13%; animation-delay: 0.6s; animation-duration: 4.6s; }
+    .adorno-estrella .cuerda { height: 108px; }
+    .adorno-estrella img { width: clamp(50px, 6.5vw, 72px); }
+
+    .escena {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 780px;
+      margin: auto 0;
+      padding: 60px 10px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .intro.oculto {
+      display: none;
+    }
+
+    .saludo-previo {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.25rem, 3.6vw, 1.9rem);
+      color: var(--dorado-claro);
+      letter-spacing: 0.8px;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55);
+      text-transform: uppercase;
+    }
+
+    .zona-sobre {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 4vw, 38px);
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .personaje-duende {
+      width: clamp(150px, 24vw, 210px);
+      height: auto;
+      animation: flotar 3.1s ease-in-out infinite;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55));
+    }
+
+    .sobre-btn {
+      position: relative;
+      width: clamp(270px, 42vw, 340px);
+      height: clamp(180px, 28vw, 220px);
+      background: linear-gradient(160deg, #fffdf9 0%, var(--crema) 100%);
+      border: 2px solid var(--dorado);
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55), 0 0 22px rgba(242, 201, 76, 0.25);
+      overflow: hidden;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+      outline: none;
+    }
+    .sobre-btn:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 28px 52px rgba(0, 0, 0, 0.65), 0 0 28px rgba(242, 201, 76, 0.45);
+    }
+
+    .sobre-solapa {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #f3e6d0 0%, #ead6b5 100%);
+      clip-path: polygon(0 0, 50% 56%, 100% 0);
+      border-bottom: 1px solid var(--crema-borde);
+      z-index: 2;
+      transform-origin: top center;
+      transition: transform 0.5s ease;
+      pointer-events: none;
+    }
+    .sobre-laterales {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #fffcf6 0%, #f5ead6 100%);
+      clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 0, 50% 52%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .texto-sobre {
+      position: absolute;
+      bottom: 22px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.1rem, 4.8vw, 2.75rem);
+      color: #a6141b;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .sobre-btn.abierto .sobre-solapa {
+      transform: rotateX(180deg);
+    }
+
+    .btn-abrir {
+      position: relative;
+      z-index: 15;
+      background: linear-gradient(135deg, #a6141b 0%, #d49d2a 100%);
+      color: #ffffff;
+      border: 2px solid var(--dorado-claro);
+      padding: 13px 38px;
+      border-radius: 50px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 16px rgba(242, 201, 76, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-abrir:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(242, 201, 76, 0.65);
+    }
+
+    .tarjeta {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(160deg, rgba(112, 12, 18, 0.95) 0%, rgba(62, 5, 9, 0.97) 100%);
+      border: 2px solid var(--dorado);
+      border-radius: 24px;
+      padding: 30px 26px 26px;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.7), 0 0 35px rgba(242, 201, 76, 0.22);
+      position: relative;
+      z-index: 15;
+    }
+    .tarjeta.visible {
+      display: block;
+      animation: emerger 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .campanas-top {
+      position: absolute;
+      top: -36px;
+      right: 18px;
+      width: clamp(68px, 11vw, 96px);
+      height: auto;
+      animation: balanceo 3.5s ease-in-out infinite;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+    }
+
+    .grupo-personajes {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0 18px;
+    }
+    .personaje-lado {
+      width: 24%;
+      max-width: 120px;
+      height: auto;
+      animation: balanceo 3.8s ease-in-out infinite;
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+    }
+    .personaje-lado.izq { animation-delay: 0.4s; }
+    .personaje-centro {
+      width: 36%;
+      max-width: 180px;
+      height: auto;
+      animation: flotar 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 12px 22px rgba(242, 201, 76, 0.28));
+    }
+
+    .titulo-navidad {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.4rem, 6vw, 3.3rem);
+      color: var(--dorado-claro);
+      margin-bottom: 6px;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.5);
+    }
+    .linea-dorada {
+      width: 110px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--dorado), transparent);
+      margin: 10px auto 16px;
+    }
+    .mensaje {
+      font-size: clamp(0.95rem, 2.4vw, 1.08rem);
+      line-height: 1.75;
+      color: #fff8f0;
+      max-width: 540px;
+      margin: 0 auto 18px;
+      font-weight: 300;
+    }
+    .firma {
+      font-family: 'Cinzel', serif;
+      font-size: 1.08rem;
+      color: var(--dorado);
+      letter-spacing: 0.6px;
+    }
+    .btn-repetir {
+      margin-top: 18px;
+      background: transparent;
+      color: var(--dorado-claro);
+      border: 1px solid rgba(242, 201, 76, 0.65);
+      padding: 8px 22px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .btn-repetir:hover {
+      background: rgba(242, 201, 76, 0.16);
+    }
+
+    .footer-navidad {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 8px 0;
+    }
+
+    .grupo-regalos {
+      display: flex;
+      align-items: flex-end;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .regalo-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .regalo-wrap img {
+      position: relative;
+      z-index: 2;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+    }
+    .sombra-piso {
+      width: 86%;
+      height: 14px;
+      background: radial-gradient(ellipse at center, rgba(15, 0, 2, 0.78) 0%, rgba(15, 0, 2, 0) 75%);
+      margin-top: -8px;
+      z-index: 1;
+      border-radius: 50%;
+    }
+
+    .regalo-grande { width: clamp(82px, 11vw, 125px); }
+    .regalo-mediano { width: clamp(64px, 8.5vw, 96px); margin-left: -24px; }
+    .regalo-chico { width: clamp(50px, 6.5vw, 76px); margin-left: -20px; }
+
+    .grupo-regalos.der .regalo-mediano { margin-left: 0; margin-right: -24px; }
+    .grupo-regalos.der .regalo-chico { margin-left: 0; margin-right: -20px; }
+
+    /* LOGO BITUVIAL MÁS PEQUEÑO */
+    .logo-footer {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-bottom: 10px;
+    }
+    .logo-footer img {
+      width: clamp(150px, 24vw, 240px);
+      max-width: 100%;
+      height: auto;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+    }
+
+    @keyframes flotar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+    @keyframes balanceo {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    @keyframes pendulo {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    @keyframes emerger {
+      0% { opacity: 0; transform: translateY(45px) scale(0.88); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 680px) {
+      .escena {
+        padding-top: 118px;
+        padding-bottom: 12px;
+      }
+      .saludo-previo {
+        font-size: 1.15rem;
+        padding: 0 12px;
+        line-height: 1.35;
+      }
+      .personaje-duende {
+        width: 135px;
+      }
+      .sobre-btn {
+        width: 260px;
+        height: 170px;
+      }
+      .texto-sobre {
+        font-size: 2.1rem;
+        bottom: 16px;
+      }
+      .footer-navidad {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .grupo-regalos.der {
+        display: none;
+      }
+      .logo-footer img {
+        width: clamp(140px, 50vw, 210px);
+      }
+      .esquina-muerdago {
+        width: 105px;
+      }
+      .adorno-rojo { left: 4%; }
+      .adorno-rojo .cuerda { height: 50px; }
+      .adorno-rojo img { width: 38px; }
+      .adorno-verde { right: 16%; }
+      .adorno-verde .cuerda { height: 36px; }
+      .adorno-verde img { width: 36px; }
+      .adorno-estrella { right: 3%; }
+      .adorno-estrella .cuerda { height: 68px; }
+      .adorno-estrella img { width: 42px; }
+      .tarjeta {
+        padding: 26px 18px 22px;
+        margin-top: 10px;
+      }
+      .titulo-navidad {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas class="nieve-canvas" id="nieve"></canvas>
+  <canvas class="brillo-canvas" id="brillos"></canvas>
+
+  <img src="https://i.imgur.com/4hgiWaK.png" alt="Decoración navideña" class="esquina-muerdago izq" />
+  <img src="https://i.imgur.com/4hgiWaK.png" alt="Decoración navideña" class="esquina-muerdago der" />
+
+  <div class="adornos-colgantes">
+    <div class="adorno-item adorno-rojo">
+      <div class="cuerda"></div>
+      <img src="https://i.imgur.com/5w8peOt.png" alt="Esfera roja" />
+    </div>
+    <div class="adorno-item adorno-verde">
+      <div class="cuerda"></div>
+      <img src="https://i.imgur.com/mlBzrOy.png" alt="Esfera verde" />
+    </div>
+    <div class="adorno-item adorno-estrella">
+      <div class="cuerda"></div>
+      <img src="https://i.imgur.com/5Cd4OQt.png" alt="Estrella dorada" />
+    </div>
+  </div>
+
+  <main class="escena">
+    <section class="intro" id="pantallaIntro">
+      <h1 class="saludo-previo" id="saludoPrevio">Tienes un mensaje especial</h1>
+
+      <div class="zona-sobre">
+        <img src="https://i.imgur.com/4z5CkmZ.png" alt="Duende" class="personaje-duende" />
+
+        <button type="button" class="sobre-btn" id="sobreRegalo" aria-label="Abrir mensaje navideño">
+          <div class="sobre-laterales"></div>
+          <div class="sobre-solapa"></div>
+          <span class="texto-sobre">¡Feliz Navidad!</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn-abrir" id="btnAbrir">Ver mensaje</button>
+    </section>
+
+    <section class="tarjeta" id="tarjetaNavidad">
+      <img src="https://i.imgur.com/euJqhu2.png" alt="Campanas doradas" class="campanas-top" />
+
+      <div class="grupo-personajes">
+        <img src="https://i.imgur.com/6V4IOLG.png" alt="Muñeco de nieve" class="personaje-lado izq" />
+        <img src="https://i.imgur.com/CYxvSFF.png" alt="Papá Noel" class="personaje-centro" />
+        <img src="https://i.imgur.com/W5Ah6iu.png" alt="Reno" class="personaje-lado" />
+      </div>
+
+      <h2 class="titulo-navidad" id="tituloTarjeta">¡Feliz Navidad!</h2>
+      <div class="linea-dorada"></div>
+
+      <p class="mensaje">
+        Que la magia de esta época ilumine tu hogar y llene de bendiciones a tu familia.
+        Gracias por tu compromiso y por caminar junto a nosotros este año.
+        ¡Te deseamos unas felices fiestas y un próspero 2027!
+      </p>
+
+      <p class="firma">Un abrazo, Bituvial</p>
+
+      <button type="button" class="btn-repetir" id="btnRepetir">Volver a ver el sobre</button>
+    </section>
+  </main>
+
+  <footer class="footer-navidad">
+    <div class="grupo-regalos izq">
+      <div class="regalo-wrap">
+        <img src="https://i.imgur.com/R3PgyuL.png" alt="Regalo rojo" class="regalo-grande" />
+        <div class="sombra-piso"></div>
+      </div>
+      <div class="regalo-wrap">
+        <img src="https://i.imgur.com/hLjQGwO.png" alt="Regalo verde" class="regalo-mediano" />
+        <div class="sombra-piso"></div>
+      </div>
+      <div class="regalo-wrap">
+        <img src="https://i.imgur.com/R3PgyuL.png" alt="Regalo rojo pequeño" class="regalo-chico" />
+        <div class="sombra-piso"></div>
+      </div>
+    </div>
+
+    <div class="logo-footer">
+      <img src="https://i.imgur.com/gGhFNw1.png" alt="Bituvial" />
+    </div>
+
+    <div class="grupo-regalos der">
+      <div class="regalo-wrap">
+        <img src="https://i.imgur.com/hLjQGwO.png" alt="Regalo verde pequeño" class="regalo-chico" />
+        <div class="sombra-piso"></div>
+      </div>
+      <div class="regalo-wrap">
+        <img src="https://i.imgur.com/R3PgyuL.png" alt="Regalo rojo" class="regalo-mediano" />
+        <div class="sombra-piso"></div>
+      </div>
+      <div class="regalo-wrap">
+        <img src="https://i.imgur.com/hLjQGwO.png" alt="Regalo verde" class="regalo-grande" />
+        <div class="sombra-piso"></div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const nombreRaw = params.get("nombre");
+      const nombre = nombreRaw ? nombreRaw.trim() : "";
+
+      const saludoPrevio = document.getElementById("saludoPrevio");
+      const tituloTarjeta = document.getElementById("tituloTarjeta");
+
+      if (nombre) {
+        saludoPrevio.textContent = "Tienes un mensaje especial, " + nombre;
+        tituloTarjeta.textContent = "¡Feliz Navidad, " + nombre + "!";
+      } else {
+        saludoPrevio.textContent = "Tienes un mensaje especial";
+        tituloTarjeta.textContent = "¡Feliz Navidad!";
+      }
+
+      const sobreRegalo = document.getElementById("sobreRegalo");
+      const btnAbrir = document.getElementById("btnAbrir");
+      const pantallaIntro = document.getElementById("pantallaIntro");
+      const tarjetaNavidad = document.getElementById("tarjetaNavidad");
+      const btnRepetir = document.getElementById("btnRepetir");
+
+      const brilloCanvas = document.getElementById("brillos");
+      const bCtx = brilloCanvas.getContext("2d");
+      const nieveCanvas = document.getElementById("nieve");
+      const nCtx = nieveCanvas.getContext("2d");
+      let particulas = [];
+
+      function ajustarCanvas() {
+        brilloCanvas.width = window.innerWidth;
+        brilloCanvas.height = window.innerHeight;
+        nieveCanvas.width = window.innerWidth;
+        nieveCanvas.height = window.innerHeight;
+      }
+
+      function lanzarBrillitos() {
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        const colores = ["#fff7c2", "#f2c94c", "#ffd700", "#ffffff"];
+        for (let i = 0; i < 90; i++) {
+          const angulo = Math.random() * Math.PI * 2;
+          const vel = 2 + Math.random() * 7;
+          particulas.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angulo) * vel,
+            vy: Math.sin(angulo) * vel - 2,
+            tam: 2 + Math.random() * 4.5,
+            vida: 1,
+            decay: 0.012 + Math.random() * 0.015,
+            color: colores[Math.floor(Math.random() * colores.length)]
+          });
+        }
+      }
+
+      function abrirMensaje() {
+        sobreRegalo.classList.add("abierto");
+        lanzarBrillitos();
+        setTimeout(function () {
+          pantallaIntro.classList.add("oculto");
+          tarjetaNavidad.classList.add("visible");
+        }, 350);
+      }
+
+      sobreRegalo.addEventListener("click", abrirMensaje);
+      btnAbrir.addEventListener("click", abrirMensaje);
+      btnRepetir.addEventListener("click", function () {
+        tarjetaNavidad.classList.remove("visible");
+        pantallaIntro.classList.remove("oculto");
+        sobreRegalo.classList.remove("abierto");
+      });
+
+      function animarBrillos() {
+        bCtx.clearRect(0, 0, brilloCanvas.width, brilloCanvas.height);
+        for (let i = particulas.length - 1; i >= 0; i--) {
+          const p = particulas[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.vida -= p.decay;
+          if (p.vida <= 0) {
+            particulas.splice(i, 1);
+            continue;
+          }
+          bCtx.save();
+          bCtx.globalAlpha = p.vida;
+          bCtx.fillStyle = p.color;
+          bCtx.shadowBlur = 12;
+          bCtx.shadowColor = "#f2c94c";
+          bCtx.translate(p.x, p.y);
+          bCtx.beginPath();
+          for (let j = 0; j < 4; j++) {
+            bCtx.rotate(Math.PI / 2);
+            bCtx.lineTo(0, -p.tam * 1.8);
+            bCtx.lineTo(p.tam * 0.45, -p.tam * 0.45);
+          }
+          bCtx.closePath();
+          bCtx.fill();
+          bCtx.restore();
+        }
+        requestAnimationFrame(animarBrillos);
+      }
+
+      const copos = [];
+      ajustarCanvas();
+      window.addEventListener("resize", ajustarCanvas);
+
+      for (let i = 0; i < 65; i++) {
+        copos.push({
+          x: Math.random() * nieveCanvas.width,
+          y: Math.random() * nieveCanvas.height,
+          r: 1 + Math.random() * 2.5,
+          vy: 0.4 + Math.random() * 1.0,
+          vx: -0.25 + Math.random() * 0.5,
+          alpha: 0.25 + Math.random() * 0.5
+        });
+      }
+
+      function animarNieve() {
+        nCtx.clearRect(0, 0, nieveCanvas.width, nieveCanvas.height);
+        for (const c of copos) {
+          c.y += c.vy;
+          c.x += c.vx;
+          if (c.y > nieveCanvas.height) {
+            c.y = -5;
+            c.x = Math.random() * nieveCanvas.width;
+          }
+          if (c.x > nieveCanvas.width) c.x = 0;
+          if (c.x < 0) c.x = nieveCanvas.width;
+
+          nCtx.beginPath();
+          nCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          nCtx.fillStyle = "rgba(255, 255, 255, " + c.alpha + ")";
+          nCtx.fill();
+        }
+        requestAnimationFrame(animarNieve);
+      }
+
+      animarBrillos();
+      animarNieve();
+    })();
+  </script>
+</body>
+</html>
